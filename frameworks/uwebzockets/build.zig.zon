@@ -5,8 +5,8 @@
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .uWebZockets = .{
-            .url = "git+https://github.com/farbenbuilds/uWebZockets?ref=v2.2.0#70a3e488bc6a754e63fd6f59690f68d9ca6e7d45",
-            .hash = "uWebZockets-2.2.0-SD3SPPlTMwCNdUkFCg-LNAC8U5jBjOQ4wd1vhbZhx6Lv",
+            .url = "git+https://github.com/farbenbuilds/uWebZockets?ref=v2.5.0#d051f4a65aab5c21207765782f097a1292f1a6fb",
+            .hash = "uWebZockets-2.5.0-SD3SPHlQxwBt8aoyuDMNHCNkY-Kv4l2hKvUP0_YVDeFK",
         },
     },
     .paths = .{
@@ -16,9 +16,8 @@
     },
     .meta = .{
         .label = "uWebZockets",
-        .version = "2.2.0",
+        .version = "2.5.0",
         .repo_url = "https://github.com/farbenbuilds/uWebZockets",
-        .disabled = true,
         .comparison = .{
             .{
                 .category = "Core Features",
