@@ -77,8 +77,7 @@ pub fn Page(ctx: zx.PageContext) !zx.Component {
                 colspan={labels.colspan}
             />
 
-            <script @escaping={.none}>{@embedFile("../assets/bench.js")}</script>
-            <script @escaping={.none}>{@embedFile("../assets/save_chart.js")}</script>
+            <PageScripts @client />
         </div>
     );
 }
@@ -96,3 +95,4 @@ const MachineInfo = @import("../components/machine_info.zx").MachineInfo;
 const ComparisonTable = @import("../components/comparison_table.zx").ComparisonTable;
 const SideRail = @import("../components/side_rail.zx").SideRail;
 pub const SaveChartButton = @import("../components/save_chart.zx").SaveChartButton;
+pub const PageScripts = @import("../components/page_scripts.zx").PageScripts;

@@ -8,7 +8,6 @@
     .rate = 0,
     .port = 8081,
     .timeout_s = 2,
-    .frameworks = .{ "httpz", "zzz", "dusty-std", "dusty-zio", "std", "uwebzockets", "zinc" },
     .scenarios = .{
         .{
             .id = "text",

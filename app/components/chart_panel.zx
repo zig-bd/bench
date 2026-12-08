@@ -49,6 +49,12 @@ pub fn ChartPanel(allocator: zx.Allocator, props: struct { panel: Panel }) zx.Co
                     )}
                 </div>
             </div>
+            {if (panel.unsupported.len > 0) (
+                <p class="chart-note">
+                    {"Not benchmarked (no built-in support): "}
+                    {std.mem.join(allocator, ", ", panel.unsupported) catch unreachable}
+                </p>
+            )}
         </div>
     );
 }

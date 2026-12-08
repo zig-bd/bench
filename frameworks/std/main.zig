@@ -1,110 +1,76 @@
 const std = @import("std");
-const shared_mod = @import("shared_mod");
-const net = std.Io.net;
+const shared = @import("shared_mod");
+const Io = std.Io;
 const http = std.http;
 
 pub fn main(init: std.process.Init) !void {
-    const io = init.io;
-    const address = try net.IpAddress.parse("0.0.0.0", shared_mod.port);
-    var server = try address.listen(io, .{
-        .reuse_address = true,
-        .kernel_backlog = shared_mod.connection_count,
+    var threaded: Io.Threaded = .init(init.gpa, .{
+        .async_limit = .limited(shared.thread_count - 1),
+        .concurrent_limit = .limited(shared.connection_count),
     });
+    defer threaded.deinit();
+    const io = threaded.io();
+
+    const address = try Io.net.IpAddress.parse("0.0.0.0", shared.port);
+    var server = try address.listen(io, .{ .reuse_address = true, .kernel_backlog = shared.connection_count });
     defer server.deinit(io);
 
-    std.debug.print("Started on port {d} ({d} threads)\n", .{ shared_mod.port, shared_mod.blocking_threads });
+    var connections: Io.Group = .init;
+    defer connections.cancel(io);
 
-    var workers: [shared_mod.blocking_threads - 1]std.Thread = undefined;
-    for (&workers) |*t| {
-        t.* = try std.Thread.spawn(.{}, acceptLoop, .{ io, &server });
-    }
-    acceptLoop(io, &server);
-    for (workers) |t| t.join();
-}
-
-fn acceptLoop(io: std.Io, server: *net.Server) void {
+    std.debug.print("Started on port {d}\n", .{shared.port});
     while (true) {
-        const stream = server.accept(io) catch |err| {
-            std.debug.print("accept error: {}\n", .{err});
-            continue;
+        const stream = server.accept(io) catch |err| switch (err) {
+            error.Canceled => return err,
+            else => continue,
         };
-        handleConnection(io, stream);
+        connections.concurrent(io, serve, .{ io, stream }) catch stream.close(io);
     }
 }
 
-fn handleConnection(io: std.Io, stream: net.Stream) void {
-    defer {
-        var copy = stream;
-        copy.close(io);
-    }
-
-    var recv_buffer: [4000]u8 = undefined;
-    var send_buffer: [4000]u8 = undefined;
-    var conn_reader = stream.reader(io, &recv_buffer);
-    var conn_writer = stream.writer(io, &send_buffer);
-    var server: http.Server = .init(&conn_reader.interface, &conn_writer.interface);
+fn serve(io: Io, stream: Io.net.Stream) void {
+    defer stream.close(io);
+    var recv_buffer: [4096]u8 = undefined;
+    var send_buffer: [4096]u8 = undefined;
+    var reader = stream.reader(io, &recv_buffer);
+    var writer = stream.writer(io, &send_buffer);
+    var server: http.Server = .init(&reader.interface, &writer.interface);
 
     while (true) {
-        var req = server.receiveHead() catch |err| switch (err) {
-            error.HttpConnectionClosing => return,
-            else => {
-                std.debug.print("Error receiving request: {}\n", .{err});
-                return;
-            },
-        };
+        var req = server.receiveHead() catch return;
+        handle(&req) catch return;
+        if (!req.head.keep_alive) return;
+    }
+}
 
-        const target = req.head.target;
-        const path = if (std.mem.indexOfScalar(u8, target, '?')) |i| target[0..i] else target;
+fn handle(req: *http.Server.Request) !void {
+    const target = req.head.target;
+    const path = target[0 .. std.mem.indexOfScalar(u8, target, '?') orelse target.len];
+    const users = shared.response.users;
 
-        if (std.mem.eql(u8, path, "/api/users")) {
-            var buf: [256]u8 = undefined;
-            var w: std.Io.Writer = .fixed(&buf);
-            std.json.Stringify.value(shared_mod.response.users, .{}, &w) catch {
-                std.debug.print("Error encoding JSON\n", .{});
-                return;
-            };
-            req.respond(w.buffered(), .{
-                .extra_headers = &.{
-                    .{ .name = "content-type", .value = "application/json" },
-                },
-            }) catch |err| {
-                std.debug.print("Error responding: {}\n", .{err});
-                return;
-            };
-        } else if (std.mem.eql(u8, path, "/form") or std.mem.eql(u8, path, "/upload")) {
-            // std.http has no form/multipart helpers; read the body and do light validation.
-            var read_buf: [512]u8 = undefined;
-            var body_storage: [2048]u8 = undefined;
-            var fba = std.heap.FixedBufferAllocator.init(&body_storage);
-            const body_reader = req.readerExpectNone(&read_buf);
-            const body = body_reader.allocRemaining(fba.allocator(), .limited(body_storage.len)) catch {
-                std.debug.print("Error reading body\n", .{});
-                return;
-            };
-
-            if (std.mem.eql(u8, path, "/form")) {
-                if (std.mem.indexOf(u8, body, "name=") == null) {
-                    req.respond("missing name", .{ .status = .bad_request }) catch return;
-                    if (!req.head.keep_alive) break;
-                    continue;
-                }
-            } else if (std.mem.indexOf(u8, body, "filename=") == null) {
-                req.respond("missing file", .{ .status = .bad_request }) catch return;
-                if (!req.head.keep_alive) break;
-                continue;
-            }
-
-            req.respond("OK", .{}) catch |err| {
-                std.debug.print("Error responding: {}\n", .{err});
-                return;
-            };
-        } else {
-            req.respond("OK", .{}) catch |err| {
-                std.debug.print("Error responding: {}\n", .{err});
-                return;
-            };
+    if (req.head.method == .GET) {
+        if (eql(path, "/")) return req.respond(shared.response.hello_world, .{});
+        if (eql(path, "/httpz")) return req.respond("OK", .{});
+        if (eql(path, "/api/users")) return json(req, .ok, users);
+        if (std.mem.startsWith(u8, path, "/api/users/")) {
+            const id = std.fmt.parseInt(usize, path["/api/users/".len..], 10) catch 0;
+            if (id == 0 or id > users.len) return json(req, .bad_request, .{ .message = "Invalid ID" });
+            return json(req, .ok, users[id - 1]);
         }
-
-        if (!req.head.keep_alive) break;
     }
+    return req.respond("Not Found", .{ .status = .not_found });
+}
+
+fn json(req: *http.Server.Request, status: http.Status, value: anytype) !void {
+    var buf: [256]u8 = undefined;
+    var w: Io.Writer = .fixed(&buf);
+    try std.json.Stringify.value(value, .{}, &w);
+    try req.respond(w.buffered(), .{
+        .status = status,
+        .extra_headers = &.{.{ .name = "content-type", .value = "application/json" }},
+    });
+}
+
+fn eql(a: []const u8, b: []const u8) bool {
+    return std.mem.eql(u8, a, b);
 }

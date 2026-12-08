@@ -14,4 +14,3 @@ pub const port = 8081;
 pub const thread_count = 2;
 pub const worker_count = 4;
 pub const connection_count = 4096;
-pub const blocking_threads = thread_count * worker_count;

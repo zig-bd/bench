@@ -12,6 +12,8 @@
     .meta = .{
             .version = "0.17.1",
             .repo_url = "https://github.com/ziglang/zig",
+            // std.http has no form/multipart parsing, so those scenarios are not benched.
+            .unsupported_scenarios = .{ "form", "upload" },
             .comparison = .{
                 .{
                     .category = "Core Features",
@@ -32,7 +34,7 @@
                         .{
                             .name = "Concurrency Model",
                             .description = "How concurrent requests are handled",
-                            .value = "Multi-threaded",
+                            .value = "std.Io.Threaded",
                             .status = "success",
                         },
                         .{

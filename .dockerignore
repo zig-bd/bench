@@ -7,3 +7,5 @@ frameworks/*/zig-pkg
 bench/runner/.zig-cache
 bench/runner/zig-out
 bench/runner/zig-pkg
+zig-pkg
+dist

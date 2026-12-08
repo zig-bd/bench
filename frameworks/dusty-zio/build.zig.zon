@@ -5,12 +5,12 @@
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .dusty = .{
-            .url = "git+https://github.com/lalinsky/dusty?ref=v0.6.0#102b0c76eee2ed9c0ea3fff199473a7d731eb258",
-            .hash = "dusty-0.6.0-Qdw7RhVxJgA6uMKSP4-Ll-7uj8fkY7BJQ9VcRFMAFVk0",
+            .url = "git+https://github.com/lalinsky/dusty#c2310802ec8d7483bf2aacef90266feef49fe982",
+            .hash = "dusty-0.6.0-Qdw7RhaAJwDpoBJ5iRt5tENndeMeWhL-Xoj9RgyXvVH6",
         },
         .zio = .{
-            .url = "git+https://github.com/lalinsky/zio?ref=v0.20.1#c0a6b5877c9bbc71d2d2c0b3374ce7fa61a4ec12",
-            .hash = "zio-0.20.1-xHbVVI0wLwDgE2dXWDCWH0UfCQYEhnBYHs1Td12oAGeR",
+            .url = "git+https://github.com/lalinsky/zio#8ce8b07359b831f2ab1d85b806bbfc01fa04b45a",
+            .hash = "zio-0.20.1-xHbVVBV8MABSpCeuAyE3zoEswgtw9nx0zL0PGYTkvqmT",
         },
     },
     .paths = .{
@@ -20,7 +20,7 @@
     },
     .meta = .{
         .label = "dusty/zio",
-        .version = "0.6.0",
+        .version = "master",
         .repo_url = "https://github.com/lalinsky/dusty",
         .privileged = true,
         .comparison = .{

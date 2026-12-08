@@ -5,8 +5,8 @@
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .dusty = .{
-            .url = "git+https://github.com/lalinsky/dusty?ref=v0.6.0#102b0c76eee2ed9c0ea3fff199473a7d731eb258",
-            .hash = "dusty-0.6.0-Qdw7RhVxJgA6uMKSP4-Ll-7uj8fkY7BJQ9VcRFMAFVk0",
+            .url = "git+https://github.com/lalinsky/dusty#c2310802ec8d7483bf2aacef90266feef49fe982",
+            .hash = "dusty-0.6.0-Qdw7RhaAJwDpoBJ5iRt5tENndeMeWhL-Xoj9RgyXvVH6",
         },
     },
     .paths = .{
@@ -16,7 +16,7 @@
     },
     .meta = .{
         .label = "dusty",
-        .version = "0.6.0",
+        .version = "master",
         .repo_url = "https://github.com/lalinsky/dusty",
         .comparison = .{
             .{

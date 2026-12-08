@@ -233,7 +233,6 @@ jobs:
         env:
           BENCH_PLATFORM: ${{ matrix.os.name }}
           BENCH_SKIP_BUILD: "1"
-          DOCKER_BUILDKIT: "1"
         run: bash bench/run.sh ${{ matrix.framework }}
 
       - name: List framework partial
@@ -294,9 +293,7 @@ jobs:
 
       - name: Merge results.zon
         run: |
-          docker run --rm \
-            -v "$(pwd)/app:/out" \
-            zig_web_bench-bencher:latest --merge /out/results.zon
+          docker run --rm -v "$PWD:/repo" zig_web_bench-bencher:latest --merge
           test -f app/results.zon
           head -40 app/results.zon
 

@@ -18,6 +18,15 @@ pub const FrameworkMeta = struct {
     version_label: []const u8,
     language_label: []const u8,
     repo_url: []const u8,
+    disabled: bool = false,
+    unsupported_scenarios: []const []const u8 = &.{},
+
+    fn supports(self: FrameworkMeta, scenario_id: []const u8) bool {
+        for (self.unsupported_scenarios) |id| {
+            if (std.mem.eql(u8, id, scenario_id)) return false;
+        }
+        return true;
+    }
 };
 
 pub const Framework = struct {
@@ -72,6 +81,7 @@ pub const Panel = struct {
     platform: Platform,
     active: bool,
     frameworks: []const Framework,
+    unsupported: []const []const u8 = &.{},
 };
 
 /// Preformatted strings for the benchmark environment tooltip.
@@ -140,6 +150,8 @@ pub fn buildFrameworkMetas(allocator: std.mem.Allocator, frameworks: []const Fra
             .version_label = versionLabel(allocator, fw.version),
             .language_label = lang,
             .repo_url = fw.repo_url,
+            .disabled = fw.disabled,
+            .unsupported_scenarios = fw.unsupported_scenarios,
         };
     }
     return metas;
@@ -274,8 +286,18 @@ pub fn buildPanels(
                 .platform = pl,
                 .active = std.mem.eql(u8, sc.id, active_scenario) and std.mem.eql(u8, pl.id, active_platform),
                 .frameworks = buildFrameworks(allocator, metas, runs, sc.id, pl.id),
+                .unsupported = unsupportedLabels(allocator, metas, sc.id),
             }) catch unreachable;
         }
+    }
+    return list.toOwnedSlice(allocator) catch unreachable;
+}
+
+fn unsupportedLabels(allocator: std.mem.Allocator, metas: []const FrameworkMeta, scenario_id: []const u8) []const []const u8 {
+    var list: std.ArrayList([]const u8) = .empty;
+    for (metas) |m| {
+        if (m.disabled or m.supports(scenario_id)) continue;
+        list.append(allocator, m.name) catch unreachable;
     }
     return list.toOwnedSlice(allocator) catch unreachable;
 }

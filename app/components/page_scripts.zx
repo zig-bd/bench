@@ -1,0 +1,12 @@
+pub fn PageScripts(ctx: *zx.ComponentContext(void)) zx.Component {
+    if (zx.platform.role == .client and !ready) {
+        ready = true;
+        controls.setup();
+    }
+    return (<span @allocator={ctx.allocator} hidden="true"></span>);
+}
+
+var ready = false;
+
+const controls = @import("../client/controls.zig");
+const zx = @import("zx");

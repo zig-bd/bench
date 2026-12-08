@@ -33,6 +33,7 @@ pub const Framework = struct {
     repo_url: []const u8 = "",
     disabled: bool = false,
     privileged: bool = false,
+    unsupported_scenarios: []const []const u8 = &.{},
     comparison: []const Category = &.{},
 };
 
@@ -42,6 +43,7 @@ const MetaFile = struct {
     repo_url: []const u8 = "",
     disabled: bool = false,
     privileged: bool = false,
+    unsupported_scenarios: []const []const u8 = &.{},
     comparison: []const Category = &.{},
 };
 
@@ -99,6 +101,7 @@ pub fn load(allocator: std.mem.Allocator, io: Io) !Frameworks {
             .repo_url = meta.repo_url,
             .disabled = meta.disabled,
             .privileged = meta.privileged or privileged_marker,
+            .unsupported_scenarios = meta.unsupported_scenarios,
             .comparison = meta.comparison,
         });
     }

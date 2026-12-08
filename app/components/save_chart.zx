@@ -1,4 +1,4 @@
-pub fn SaveChartButton(ctx: *zx.ComponentContext) zx.Component {
+pub fn SaveChartButton(ctx: *zx.ComponentContext(void)) zx.Component {
     return (
         <button
             @allocator={ctx.allocator}
@@ -35,10 +35,9 @@ pub fn SaveChartButton(ctx: *zx.ComponentContext) zx.Component {
 }
 
 fn onSave(_: *zx.client.Event) void {
-    const js = zx.client.js;
-    js.global.call(void, "__benchSaveChart", .{}) catch |err| {
-        zx.log.err("save chart failed to start: {s}", .{@errorName(err)});
-    };
+    export_png.save();
 }
+
+const export_png = @import("../client/export_png.zig");
 
 const zx = @import("zx");

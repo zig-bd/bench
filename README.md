@@ -15,6 +15,6 @@ Results will be written to `app/results.zon`.
 
 1. Create `frameworks/<name>/` that has endpoints similar to an existing one like.
 2. Put catalog metadata in `build.zig.zon` under `.meta` following existing examples.  
-3. Add `<name>` to `.frameworks` in `bench/runner/src/benchfig.zon`.
-4. Regenerate compose and commit it: `bash bench/run.sh --write-compose`
-5. Smoke-test: `bash bench/run.sh <name>`
+3. Smoke-test: `bash bench/run.sh <name>`
+
+Set `.disabled = true` in `.meta` to skip a framework, `.privileged = true` if it needs io_uring, and `.unsupported_scenarios = .{ "upload" }` for scenarios it has no built-in support for.
