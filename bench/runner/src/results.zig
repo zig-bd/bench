@@ -19,6 +19,7 @@ pub const Run = struct {
     target_rate: f64 = 0,
     error_rate: f64 = 0,
     requests: u64 = 0,
+    syscalls_per_request: f64 = 0,
 
     const info = @typeInfo(Run).@"struct";
 

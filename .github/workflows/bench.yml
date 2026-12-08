@@ -306,8 +306,8 @@ jobs:
           text = Path("app/results.zon").read_text()
           print("## Benchmark Results")
           print()
-          print("| Framework | Platform | Scenario | Req/s | P50 (ms) | P99 (ms) | Success |")
-          print("|-----------|----------|----------|------:|---------:|---------:|--------:|")
+          print("| Framework | Platform | Scenario | Req/s | P50 (ms) | P99 (ms) | Success | Syscalls/req |")
+          print("|-----------|----------|----------|------:|---------:|---------:|--------:|-------------:|")
 
           for m in re.finditer(
               r'\.framework = "(?P<fw>[^"]+)".*?'
@@ -316,7 +316,8 @@ jobs:
               r'\.rps = (?P<rps>[0-9.]+).*?'
               r'\.success_rate = (?P<ok>[0-9.]+).*?'
               r'\.latency_p50 = (?P<p50>[0-9.]+).*?'
-              r'\.latency_p99 = (?P<p99>[0-9.]+)',
+              r'\.latency_p99 = (?P<p99>[0-9.]+).*?'
+              r'\.syscalls_per_request = (?P<sys>[0-9.]+)',
               text,
               re.S,
           ):
@@ -325,7 +326,7 @@ jobs:
               success = float(m["ok"]) * 100
               print(
                   f"| {m['fw']} | {m['pl']} | {m['sc']} | "
-                  f"{float(m['rps']):.0f} | {p50_ms:.2f} | {p99_ms:.2f} | {success:.1f}% |"
+                  f"{float(m['rps']):.0f} | {p50_ms:.2f} | {p99_ms:.2f} | {success:.1f}% | {float(m['sys']):.2f} |"
               )
           PY
 

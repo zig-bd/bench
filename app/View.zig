@@ -45,6 +45,7 @@ pub const Framework = struct {
     p95_label: []const u8,
     p99_label: []const u8,
     success_label: []const u8,
+    syscalls_label: []const u8,
 };
 
 pub const SwitchOption = struct {
@@ -201,6 +202,7 @@ fn buildFrameworks(
             .p95_label = formatMs(allocator, run.latency_p95),
             .p99_label = formatMs(allocator, run.latency_p99),
             .success_label = formatPct(allocator, run.success_rate),
+            .syscalls_label = if (run.syscalls_per_request > 0) std.fmt.allocPrint(allocator, "{d:.2}", .{run.syscalls_per_request}) catch unreachable else "-",
         }) catch unreachable;
         if (run.rps > max) max = run.rps;
     }

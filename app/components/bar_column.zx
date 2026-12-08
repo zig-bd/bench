@@ -30,6 +30,7 @@ pub fn BarColumn(allocator: zx.Allocator, props: struct { fw: Framework, index: 
                             <div class="tooltip-row"><span>P95:</span><span>{props.fw.p95_label}</span></div>
                             <div class="tooltip-row"><span>P99:</span><span>{props.fw.p99_label}</span></div>
                             <div class="tooltip-row"><span>Success rate:</span><span>{props.fw.success_label}</span></div>
+                            <div class="tooltip-row"><span>Syscalls/req:</span><span>{props.fw.syscalls_label}</span></div>
                         </div>
                     </div>
                 </div>

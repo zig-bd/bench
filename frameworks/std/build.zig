@@ -9,6 +9,12 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
+    const std_server = b.addModule("std_server", .{
+        .root_source_file = b.path("../shared/std_server.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "shared_mod", .module = shared_mod }},
+    });
 
     const exe = b.addExecutable(.{
         .name = "bench_std",
@@ -18,9 +24,9 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
             .imports = &.{
                 .{ .name = "shared_mod", .module = shared_mod },
+                .{ .name = "std_server", .module = std_server },
             },
         }),
     });
-
     b.installArtifact(exe);
 }

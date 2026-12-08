@@ -12,6 +12,6 @@ COPY bench/runner .
 RUN zig build -Doptimize=ReleaseFast -Dcpu=baseline -Dtarget=$(uname -m)-linux-musl
 
 FROM alpine:3.22
-RUN apk add --no-cache docker-cli docker-cli-buildx
+RUN apk add --no-cache docker-cli docker-cli-buildx perf
 COPY --from=build /build/zig-out/bin/bencher /bin/bencher
 ENTRYPOINT ["/bin/bencher"]

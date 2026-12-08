@@ -4,6 +4,7 @@
     .connections = 128,
     .threads = 2,
     .duration_s = 20,
+    .syscall_trace_s = 5,
     .closed = true,
     .rate = 0,
     .port = 8081,
